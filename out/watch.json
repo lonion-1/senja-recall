@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-17T10:23:58Z",
+ "checked_at_utc": "2026-12-17T10:34:08Z",
  "open_total": 202,
  "shortlist": [
   {
@@ -25,7 +25,7 @@
    "deadline": "2026-12-19T12:00:00.000Z",
    "status": "open",
    "entry_fee_list_usd": "0.25",
-   "submissions": 287,
+   "submissions": 289,
    "url": "https://make.fun/bounty/best-stealth-game-20261216-1200",
    "entry_fee_verified": 0.25,
    "closes": "2026-12-19T12:00:00.000Z"
