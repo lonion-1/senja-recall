@@ -1,0 +1,39 @@
+name: Badger Service (Security & Runtime Guard)
+# Copyright (c) 2026 EazyWhale (https://github.com/lonion-1)
+# Licensed under the BSD 3-Clause
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Forbidden files
+        run: |
+          set +x
+          bad=$(git ls-files | grep -E '(^|/)(\.env|id_rsa|id_ed25519|.*\.(pem|key|p12|keystore))$' || true)
+          if [ -n "$bad" ]; then echo "forbidden files present: ***"; exit 1; fi
+          echo "files ok"
+
+      - name: Secret patterns
+        run: |
+          set +x
+          if git grep -I -E '(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' -- . ':!.github/workflows/badger-service.yml' >/dev/null; then
+            echo "secret pattern found: ***"
+            exit 1
+          fi
+          echo "patterns ok"
