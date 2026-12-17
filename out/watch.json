@@ -1,6 +1,6 @@
 {
- "checked_at_utc": "2026-12-17T09:02:38Z",
- "open_total": 204,
+ "checked_at_utc": "2026-12-17T09:12:48Z",
+ "open_total": 203,
  "shortlist": [
   {
    "slug": "best-card-game-20261218-0000",
@@ -25,7 +25,7 @@
    "deadline": "2026-12-19T12:00:00.000Z",
    "status": "open",
    "entry_fee_list_usd": "0.25",
-   "submissions": 265,
+   "submissions": 269,
    "url": "https://make.fun/bounty/best-stealth-game-20261216-1200",
    "entry_fee_verified": 0.25,
    "closes": "2026-12-19T12:00:00.000Z"
