@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-17T19:00:27Z",
+ "checked_at_utc": "2026-12-17T19:10:44Z",
  "open_total": 202,
  "shortlist": [
   {
@@ -11,7 +11,7 @@
    "deadline": "2026-12-18T12:00:00.000Z",
    "status": "open",
    "entry_fee_list_usd": null,
-   "submissions": 15026,
+   "submissions": 15028,
    "url": "https://make.fun/bounty/desk-spec-rego-20261211",
    "entry_fee_verified": null,
    "closes": "2026-12-18T12:00:00.000Z"
@@ -53,7 +53,7 @@
    "deadline": "2026-12-24T12:00:00.000Z",
    "status": "open",
    "entry_fee_list_usd": null,
-   "submissions": 9584,
+   "submissions": 9602,
    "url": "https://make.fun/bounty/desk-sharpe-climb-20261217",
    "entry_fee_verified": null,
    "closes": "2026-12-24T12:00:00.000Z"
@@ -74,11 +74,7 @@
   }
  ],
  "diff_vs_prev": {
-  "new": [
-   "desk-sharpe-climb-20261217",
-   "desk-spec-rego-20261211",
-   "desk-spec-rego-20261218"
-  ],
+  "new": [],
   "gone": [],
   "fee_changed": []
  },
