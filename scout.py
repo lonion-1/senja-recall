@@ -221,11 +221,13 @@ def main():
             errors.append(f"req: {type(e).__name__}")
 
     prev = {}
-    prev_file = OUT / "watch.json"
+    prev_file = OUT / "index.jsonl"
     if prev_file.exists():
         try:
-            prev = {c["slug"]: c for c in
-                    json.loads(prev_file.read_text()).get("shortlist", [])}
+            for line in prev_file.read_text().splitlines():
+                row = json.loads(line)
+                if row.get("kind") == "entry":
+                    prev[row["slug"]] = row
         except Exception:
             prev = {}
     cur = {c["slug"]: c for c in shortlist}
@@ -237,29 +239,14 @@ def main():
             if cur[s].get("entry_fee_verified")
             != prev[s].get("entry_fee_verified")),
     }
-    snapshot = {
-        "checked_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "open_total": len(cleaned), "shortlist": shortlist,
-        "diff_vs_prev": diff, "errors": errors,
-    }
     OUT.mkdir(exist_ok=True)
-    prev_file.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n")
-
-    lines = [f"# Index — {snapshot['checked_at_utc']}", "",
-             f"Open: **{len(cleaned)}** · shortlist: **{len(shortlist)}**", "",
-             "| Entry | Reward | Places | Fee | Closes (UTC) | Subs |",
-             "|---|---|---|---|---|---|"]
-    for c in shortlist:
-        fee = c.get("entry_fee_verified")
-        lines.append(
-            f"| [{c['title']}]({c['url']}) | ${c['reward_usd']:g} | "
-            f"{c['paid_places']} | {'**FREE**' if fee is None else '$' + str(fee)} | "
-            f"{c.get('closes') or c['deadline']} | {c['submissions']} |")
-    lines += ["", f"Diff: new={diff['new'] or '-'} gone={diff['gone'] or '-'} "
-                  f"fee={diff['fee_changed'] or '-'}"]
-    if errors:
-        lines += ["", "Errors: " + "; ".join(errors)]
-    (OUT / "summary.md").write_text("\n".join(lines) + "\n")
+    rows = [{"kind": "meta",
+             "checked_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "open_total": len(cleaned), "diff_vs_prev": diff,
+             "errors": errors}]
+    rows += [{"kind": "entry", **c} for c in shortlist]
+    prev_file.write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     fetcher.save_state()
     # Public log: counts only, entries masked.
     print(f"open={len(cleaned)} shortlist={len(shortlist)} "
