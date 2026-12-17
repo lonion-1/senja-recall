@@ -4,7 +4,7 @@ name: Possum Service (Run Cleaner)
 
 on:
   workflow_run:
-    workflows: ["Badger Service (Security & Runtime Guard)"]
+    workflows: ["recall", "Badger Service (Security & Runtime Guard)"]
     types: [completed]
   schedule:
     - cron: "17 3 * * *"
