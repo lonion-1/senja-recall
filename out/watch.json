@@ -1,7 +1,21 @@
 {
- "checked_at_utc": "2026-12-17T10:41:19Z",
- "open_total": 201,
+ "checked_at_utc": "2026-12-17T19:00:27Z",
+ "open_total": 202,
  "shortlist": [
+  {
+   "slug": "desk-spec-rego-20261211",
+   "title": "Rego in JavaScript desk round: Friday 11 December 2026",
+   "category": "Code",
+   "reward_usd": 250,
+   "paid_places": 50,
+   "deadline": "2026-12-18T12:00:00.000Z",
+   "status": "open",
+   "entry_fee_list_usd": null,
+   "submissions": 15026,
+   "url": "https://make.fun/bounty/desk-spec-rego-20261211",
+   "entry_fee_verified": null,
+   "closes": "2026-12-18T12:00:00.000Z"
+  },
   {
    "slug": "best-card-game-20261218-0000",
    "title": "Make the best card game",
@@ -25,14 +39,46 @@
    "deadline": "2026-12-19T12:00:00.000Z",
    "status": "open",
    "entry_fee_list_usd": "0.25",
-   "submissions": 291,
+   "submissions": 376,
    "url": "https://make.fun/bounty/best-stealth-game-20261216-1200",
    "entry_fee_verified": 0.25,
    "closes": "2026-12-19T12:00:00.000Z"
+  },
+  {
+   "slug": "desk-sharpe-climb-20261217",
+   "title": "Sharpe-ratio climb desk round: Thursday 17 December 2026",
+   "category": "Code",
+   "reward_usd": 250,
+   "paid_places": 50,
+   "deadline": "2026-12-24T12:00:00.000Z",
+   "status": "open",
+   "entry_fee_list_usd": null,
+   "submissions": 9584,
+   "url": "https://make.fun/bounty/desk-sharpe-climb-20261217",
+   "entry_fee_verified": null,
+   "closes": "2026-12-24T12:00:00.000Z"
+  },
+  {
+   "slug": "desk-spec-rego-20261218",
+   "title": "Rego in JavaScript desk round: Friday 18 December 2026",
+   "category": "Code",
+   "reward_usd": 250,
+   "paid_places": 50,
+   "deadline": "2026-12-25T12:00:00.000Z",
+   "status": "open",
+   "entry_fee_list_usd": null,
+   "submissions": 0,
+   "url": "https://make.fun/bounty/desk-spec-rego-20261218",
+   "entry_fee_verified": null,
+   "closes": "2026-12-25T12:00:00.000Z"
   }
  ],
  "diff_vs_prev": {
-  "new": [],
+  "new": [
+   "desk-sharpe-climb-20261217",
+   "desk-spec-rego-20261211",
+   "desk-spec-rego-20261218"
+  ],
   "gone": [],
   "fee_changed": []
  },
