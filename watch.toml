@@ -4,7 +4,7 @@
 [source.makefun]
 base = "https://make.fun"
 # Kategori yang dipantau serius (verifikasi entry_fee di requirements).
-categories = ["Games"]
+categories = ["Games", "Code"]
 min_reward_usd = 50
 # Jeda antar-request (detik). 2 detik = 0,5 rps, jauh dari DDoS.
 request_delay_seconds = 2
