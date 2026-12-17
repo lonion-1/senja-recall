@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-17T07:36:50Z",
+ "checked_at_utc": "2026-12-17T07:41:19Z",
  "open_total": 208,
  "shortlist": [
   {
@@ -34,9 +34,7 @@
  "diff_vs_prev": {
   "new": [],
   "gone": [],
-  "fee_changed": [
-   "best-stealth-game-20261216-1200"
-  ]
+  "fee_changed": []
  },
  "errors": []
 }
