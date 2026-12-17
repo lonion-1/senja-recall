@@ -1,0 +1,76 @@
+name: recall
+
+# Crawler daftar pantau bounty publik, rps rendah (0,5 rps di crawler).
+# Satu run = loop recall selama duration_minutes, jeda interval_minutes
+# antar-siklus. Hasil bersih di-commit ke out/ hanya bila berubah,
+# jadi pembaca cukup membuka out/summary.md (hemat token).
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_minutes:
+        description: "Total durasi loop (menit)"
+        required: true
+        default: "180"
+        type: string
+      interval_minutes:
+        description: "Jeda antar-siklus (menit)"
+        required: true
+        default: "10"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recall
+  cancel-in-progress: false
+
+jobs:
+  recall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loop recall
+        env:
+          DURATION_MIN: ${{ inputs.duration_minutes }}
+          INTERVAL_MIN: ${{ inputs.interval_minutes }}
+        run: |
+          set -u
+          git config user.name "senja-recall"
+          git config user.email "senja-recall@users.noreply.github.com"
+          end=$(( $(date +%s) + DURATION_MIN * 60 ))
+          cycle=0
+          while :; do
+            cycle=$((cycle + 1))
+            echo "::group::Siklus $cycle $(date -u +%FT%TZ)"
+            python3 crawler.py || echo "siklus gagal, lanjut"
+            cat out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            if ! git diff --quiet -- out/; then
+              git add out/watch.json out/summary.md
+              git commit -m "recall: snapshot $(date -u +%FT%TZ)" -q
+              git push -q || echo "push gagal, snapshot tetap di artifact"
+            else
+              echo "tidak ada perubahan, tidak commit"
+            fi
+            echo "::endgroup::"
+            now=$(date +%s)
+            [ "$now" -ge "$end" ] && break
+            sleep_for=$(( INTERVAL_MIN * 60 ))
+            remain=$(( end - now ))
+            [ "$sleep_for" -gt "$remain" ] && sleep_for=$remain
+            echo "tidur ${sleep_for}s sebelum siklus berikutnya"
+            sleep "$sleep_for"
+          done
+          echo "selesai $cycle siklus"
+
+      - name: Upload snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recall-snapshot
+          path: out/
+          retention-days: 14
