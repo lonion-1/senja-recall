@@ -1,0 +1,54 @@
+name: Possum Service (Run Cleaner)
+# Copyright (c) 2026 EazyWhale (https://github.com/lonion-1)
+# Licensed under the BSD 3-Clause
+
+on:
+  workflow_run:
+    workflows: ["Badger Service (Security & Runtime Guard)"]
+    types: [completed]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+env:
+  KEEP_FAILED: "true"
+  FAIL_DAYS: "1"
+
+jobs:
+  instant:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean finished run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set +x
+          case "$CONCLUSION" in
+            success|cancelled|skipped|neutral) ;;
+            *) [ "$KEEP_FAILED" = "true" ] && exit 0 ;;
+          esac
+          gh api -X DELETE "repos/$REPO/actions/runs/$RUN_ID" --silent || true
+
+  sweep:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sweep old runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +x
+          cutoff=$(date -u -d "$FAIL_DAYS days ago" +%FT%TZ)
+          gh api "repos/$REPO/actions/runs?per_page=100" \
+            --jq ".workflow_runs[] | select(.status==\"completed\" and .created_at < \"$cutoff\") | .id" \
+          | while read -r id; do
+              gh api -X DELETE "repos/$REPO/actions/runs/$id" --silent || true
+            done
