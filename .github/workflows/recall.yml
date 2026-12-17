@@ -15,7 +15,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: recall
@@ -43,12 +43,19 @@ jobs:
         run: |
           set -u
           set +x
+          git config user.name "senja-recall"
+          git config user.email "senja-recall@users.noreply.github.com"
           end=$(( $(date +%s) + DURATION_MIN * 60 ))
           cycle=0
           while :; do
             cycle=$((cycle + 1))
             echo "cycle $cycle $(date -u +%FT%TZ)"
             python3 scout.py || echo "cycle failed, continuing"
+            if ! git diff --quiet -- out/index.jsonl; then
+              git add out/index.jsonl
+              git commit -q -m "index $(date -u +%FT%TZ)" || true
+              git push -q || echo "push failed"
+            fi
             now=$(date +%s)
             [ "$now" -ge "$end" ] && break
             sleep_for=$(( INTERVAL_MIN * 60 + RANDOM % 60 ))
