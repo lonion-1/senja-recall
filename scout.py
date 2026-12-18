@@ -117,11 +117,32 @@ class Fetcher:
             if status != 200:
                 self.errors += 1
                 raise RuntimeError(f"http {status}")
+            try:
+                parsed = json.loads(body.decode("utf-8", "replace"))
+            except Exception:
+                # Dirty DC IP can earn an HTML challenge with HTTP 200:
+                # escalate stealth, then plain curl, before giving up.
+                parsed = None
+                for tier in (self._tier2, self._tier0):
+                    try:
+                        s2, h2, b2 = tier(url)
+                        if s2 == 200:
+                            parsed = json.loads(b2.decode("utf-8", "replace"))
+                            headers = h2
+                            break
+                    except Exception:
+                        continue
+                if parsed is None:
+                    last = RuntimeError("non-json body")
+                    self.errors += 1
+                    time.sleep(min(60, 2 ** attempt * 2)
+                               + random.uniform(0, 2))
+                    continue
             etag = headers.get("etag") if hasattr(headers, "get") else None
             if etag:
                 self.etags[url] = etag
             self.errors = 0
-            return json.loads(body.decode("utf-8", "replace"))
+            return parsed
         self.errors += 1
         raise RuntimeError(str(last))
 
@@ -196,6 +217,11 @@ def main():
         if not cursor:
             break
 
+    if not items:
+        # Never overwrite a good snapshot with an empty failure.
+        print(f"open=0 shortlist=0 errors={len(errors)} kept_prev=1 entries=***")
+        fetcher.save_state()
+        return 1
     cleaned = [clean(i) for i in items]
     shortlist = [c for c in cleaned
                  if c["category"] in categories
