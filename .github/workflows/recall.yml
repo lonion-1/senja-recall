@@ -51,10 +51,16 @@ jobs:
             cycle=$((cycle + 1))
             echo "cycle $cycle $(date -u +%FT%TZ)"
             python3 scout.py || echo "cycle failed, continuing"
-            if ! git diff --quiet -- out/index.jsonl; then
-              git add out/index.jsonl
-              git commit -q -m "index $(date -u +%FT%TZ)" || true
-              git push -q || echo "push failed"
+            if [ -f out/index.jsonl ]; then
+              cp out/index.jsonl /tmp/index.jsonl
+              git fetch -q origin main 2>/dev/null || true
+              git reset -q --hard origin/main 2>/dev/null || true
+              mkdir -p out && cp /tmp/index.jsonl out/index.jsonl
+              if ! git diff --quiet -- out/index.jsonl; then
+                git add out/index.jsonl
+                git commit -q -m "index $(date -u +%FT%TZ)" || true
+                git push -q 2>/dev/null || echo "push failed"
+              fi
             fi
             now=$(date +%s)
             [ "$now" -ge "$end" ] && break
