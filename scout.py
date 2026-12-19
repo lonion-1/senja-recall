@@ -223,12 +223,18 @@ def main():
         fetcher.save_state()
         return 1
     cleaned = [clean(i) for i in items]
+    exclude = tuple(cfg.get("exclude_slug_prefixes", []))
     shortlist = [c for c in cleaned
                  if c["category"] in categories
+                 and not (c["slug"] or "").startswith(exclude)
                  and (c["reward_usd"] or 0) >= min_reward
                  and c["deadline"]
                  and c["deadline"] > now.isoformat().replace("+00:00", "Z")]
-    shortlist.sort(key=lambda c: c["deadline"])
+    for c in shortlist:
+        subs = c["submissions"] or 0
+        c["paid_odds_pct"] = round(100 * (c["paid_places"] or 0) / subs, 3) if subs else None
+        c["ev_usd_per_entry"] = round((c["reward_usd"] or 0) / subs, 4) if subs else None
+    shortlist.sort(key=lambda c: (-(c["paid_odds_pct"] or 999), c["deadline"]))
 
     for c in shortlist:
         try:
