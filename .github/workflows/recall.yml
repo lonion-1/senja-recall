@@ -7,11 +7,11 @@ on:
     inputs:
       duration_minutes:
         required: true
-        default: "180"
+        default: "240"
         type: string
       interval_minutes:
         required: true
-        default: "10"
+        default: "15"
         type: string
 
 permissions:
