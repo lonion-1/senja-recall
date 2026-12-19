@@ -1,7 +1,8 @@
 [source]
 base = "https://make.fun"
-categories = ["Games", "Code"]
+categories = ["Games", "Code", "Automation", "Security"]
 min_reward_usd = 50
-request_delay_seconds = 2
+request_delay_seconds = 4
 page_limit = 200
 max_pages = 5
+exclude_slug_prefixes = ["boost-", "bounty-contributed-"]
